@@ -1,4 +1,4 @@
-# CinemaFlow (`adv-learn`)
+# CinemaFlow
 
 Cinema ticket booking, seat locking, and in-app credit wallet platform built as a monorepo.
 

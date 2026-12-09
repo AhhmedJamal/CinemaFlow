@@ -30,6 +30,15 @@ class BookingController extends Controller
         return BookingResource::collection($bookings);
     }
 
+    public function show(Request $request, Booking $booking): BookingResource
+    {
+        abort_unless($booking->user_id === $request->user()->id, 403);
+
+        $booking->load(['seats.seat', 'showtime.movie', 'showtime.hall.cinema']);
+
+        return new BookingResource($booking);
+    }
+
     public function hold(
         Request $request,
         Showtime $showtime,

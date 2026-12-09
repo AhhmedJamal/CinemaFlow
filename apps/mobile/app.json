@@ -5,20 +5,27 @@
     "version": "1.0.0",
     "scheme": "cinemaflow",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0D0D12",
+    "splash": {
+      "backgroundColor": "#0D0D12",
+      "resizeMode": "contain"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.cinemaflow.app"
+      "bundleIdentifier": "com.cinemaflow.app",
+      "backgroundColor": "#0D0D12"
     },
     "android": {
-      "package": "com.cinemaflow.app"
+      "package": "com.cinemaflow.app",
+      "backgroundColor": "#0D0D12"
     },
     "plugins": [
       "expo-router",
       "expo-secure-store",
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true
