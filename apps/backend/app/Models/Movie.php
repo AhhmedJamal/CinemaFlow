@@ -13,11 +13,14 @@ class Movie extends Model
     use HasFactory;
 
     protected $fillable = [
+        'tmdb_id',
         'title',
         'slug',
         'synopsis',
         'poster_url',
         'backdrop_url',
+        'trailer_url',
+        'stream_url',
         'duration_minutes',
         'rating',
         'cast',
@@ -28,6 +31,7 @@ class Movie extends Model
     protected function casts(): array
     {
         return [
+            'tmdb_id' => 'integer',
             'duration_minutes' => 'integer',
             'rating' => 'float',
             'cast' => 'array',
