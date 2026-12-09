@@ -1,0 +1,91 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cinemaflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-cinemaflow}
+      POSTGRES_USER: ${DB_USERNAME:-cinemaflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "${FORWARD_DB_PORT:-5432}:5432"
+    volumes:
+      - cinemaflow-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-cinemaflow} -d ${DB_DATABASE:-cinemaflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: cinemaflow-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "${FORWARD_REDIS_PORT:-6379}:6379"
+    volumes:
+      - cinemaflow-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  reverb:
+    image: php:8.4-cli-alpine
+    container_name: cinemaflow-reverb
+    profiles: ["runtime"]
+    working_dir: /var/www/html
+    volumes:
+      - ../apps/backend:/var/www/html
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "${REVERB_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    image: php:8.4-cli-alpine
+    container_name: cinemaflow-worker
+    profiles: ["runtime"]
+    working_dir: /var/www/html
+    volumes:
+      - ../apps/backend:/var/www/html
+    command: php artisan queue:work redis --tries=3 --timeout=90
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    image: php:8.4-cli-alpine
+    container_name: cinemaflow-scheduler
+    profiles: ["runtime"]
+    working_dir: /var/www/html
+    volumes:
+      - ../apps/backend:/var/www/html
+    command: php artisan schedule:work
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: cinemaflow-nginx
+    profiles: ["proxy"]
+    ports:
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      - ../apps/backend/public:/var/www/html/public:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  cinemaflow-postgres-data:
+  cinemaflow-redis-data:
